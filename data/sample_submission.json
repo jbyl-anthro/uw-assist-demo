@@ -1,0 +1,160 @@
+{
+  "submission_id": "SUB-2026-001",
+  "received_date": "2026-01-15T09:30:00Z",
+  "broker": {
+    "name": "John Smith",
+    "email": "jsmith@marshbroker.com",
+    "company": "Marsh McLennan",
+    "phone": "312-555-0147"
+  },
+  "email_content": {
+    "subject": "New Business - Crystal Clean Environmental Services - WC/GL Package",
+    "body": "Hi Team,\n\nPlease find attached the submission for Crystal Clean Environmental Services. They're looking for WC and GL coverage for their hazardous waste disposal operations.\n\nQuick summary:\n- Named Insured: Crystal Clean Environmental Services, LLC\n- FEIN: 12-3456789\n- Operations: Hazardous waste collection, transport, and disposal\n- States: IL, IN, OH, MI, WI (AOS requested)\n- Current carrier: Hartford (non-renewing due to loss experience)\n- Requested effective: 3/1/2026\n\nPayroll breakdown attached. Note the USL&H exposure at the Indiana port facility.\n\nLoss runs attached (5 years). Had a significant claim in 2023 - details in the runs.\n\nLet me know if you need anything else.\n\nBest,\nJohn Smith\nMarsh McLennan"
+  },
+  "attachments": [
+    {
+      "filename": "Crystal_Clean_ACORD_125.pdf",
+      "type": "acord_application"
+    },
+    {
+      "filename": "Crystal_Clean_Loss_Runs_2019-2024.pdf",
+      "type": "loss_runs"
+    },
+    {
+      "filename": "Crystal_Clean_Payroll_Breakdown.xlsx",
+      "type": "payroll_schedule"
+    }
+  ],
+  "extracted_application_data": {
+    "named_insured": {
+      "legal_name": "Crystal Clean Environmental Services, LLC",
+      "dba": null,
+      "entity_type": "LLC",
+      "fein": "12-3456789",
+      "year_established": 2008,
+      "sic_code": "4953",
+      "naics_code": "562211"
+    },
+    "mailing_address": {
+      "street": "2500 Industrial Parkway",
+      "city": "Elgin",
+      "state": "IL",
+      "zip": "60124"
+    },
+    "policy_info": {
+      "effective_date": "2026-03-01",
+      "expiration_date": "2027-03-01",
+      "lines_of_business": ["WC", "GL"],
+      "current_carrier": "Hartford Fire Insurance",
+      "reason_for_change": "Non-renewal due to loss experience"
+    },
+    "operations": {
+      "description": "Hazardous waste collection, transportation, and disposal services. Operations include collection of industrial chemicals, medical waste, and contaminated materials. Company operates 45 collection vehicles and maintains disposal facilities in Illinois and Indiana.",
+      "years_in_business": 18,
+      "employee_count": 287,
+      "annual_revenue": 47500000
+    },
+    "workers_compensation": {
+      "states_requested": ["IL", "IN", "OH", "MI", "WI"],
+      "all_other_states": true,
+      "class_codes": [
+        {
+          "code": "4741",
+          "description": "Hazardous Waste Collection & Transport",
+          "payroll": 8750000,
+          "state": "IL",
+          "employees": 95
+        },
+        {
+          "code": "4741",
+          "description": "Hazardous Waste Collection & Transport",
+          "payroll": 3200000,
+          "state": "IN",
+          "employees": 42
+        },
+        {
+          "code": "4741",
+          "description": "Hazardous Waste Collection & Transport",
+          "payroll": 2100000,
+          "state": "OH",
+          "employees": 28
+        },
+        {
+          "code": "4741",
+          "description": "Hazardous Waste Collection & Transport",
+          "payroll": 1850000,
+          "state": "MI",
+          "employees": 24
+        },
+        {
+          "code": "4741",
+          "description": "Hazardous Waste Collection & Transport",
+          "payroll": 1100000,
+          "state": "WI",
+          "employees": 15
+        },
+        {
+          "code": "4771",
+          "description": "Disposal Facility Operations",
+          "payroll": 2400000,
+          "state": "IL",
+          "employees": 35
+        },
+        {
+          "code": "4771",
+          "description": "Disposal Facility Operations",
+          "payroll": 1800000,
+          "state": "IN",
+          "employees": 26
+        },
+        {
+          "code": "8810",
+          "description": "Clerical Office Employees",
+          "payroll": 1450000,
+          "state": "IL",
+          "employees": 22
+        }
+      ],
+      "total_payroll": 22650000,
+      "total_employees": 287,
+      "experience_mod": {
+        "mod_factor": 1.24,
+        "effective_date": "2026-01-01",
+        "ncci_rating_id": "12345678"
+      },
+      "special_exposures": {
+        "uslh_exposure": true,
+        "uslh_location": "Gary, IN - Lake Michigan port facility",
+        "uslh_payroll": 850000,
+        "maritime_operations": true
+      }
+    },
+    "general_liability": {
+      "limits_requested": {
+        "per_occurrence": 1000000,
+        "general_aggregate": 2000000,
+        "products_completed_ops": 2000000,
+        "personal_advertising": 1000000,
+        "damage_to_rented_premises": 100000,
+        "medical_expense": 5000
+      },
+      "classifications": [
+        {
+          "code": "46241",
+          "description": "Pollution Clean-Up Services",
+          "premium_basis": "revenue",
+          "exposure": 47500000
+        }
+      ]
+    },
+    "prior_coverage": {
+      "carrier": "Hartford Fire Insurance",
+      "policy_number": "52WECAB1234",
+      "effective_dates": "03/01/2025 - 03/01/2026",
+      "premiums": {
+        "wc": 1875000,
+        "gl": 425000
+      }
+    }
+  }
+}

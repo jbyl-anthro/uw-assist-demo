@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UW Assist - Live Underwriting Demo</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --secondary: #4a5568;
+            --success: #276749;
+            --success-light: #48bb78;
+            --warning: #c05621;
+            --warning-light: #ed8936;
+            --danger: #9b2c2c;
+            --bg: #f7fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text: #2d3748;
+            --text-muted: #718096;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .navbar-brand svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #48bb78;
+            background: rgba(72, 187, 120, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #48bb78;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.9); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            margin: -24px -24px 24px -24px;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            opacity: 0.9;
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 18px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #22543d;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .workflow-panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .workflow-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workflow-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .workflow-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 4px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-idle { background: #e2e8f0; color: #4a5568; }
+        .status-processing { background: #bee3f8; color: #2b6cb0; }
+        .status-review { background: #fed7d7; color: #c53030; }
+        .status-complete { background: #c6f6d5; color: #276749; }
+
+        .audit-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            min-height: 500px;
+        }
+
+        @media (max-width: 1100px) {
+            .audit-container { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+        }
+
+        .audit-trail {
+            padding: 20px 24px;
+            max-height: 600px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .audit-trail:empty::before {
+            content: 'Click "Start Live Demo" to begin processing...';
+            color: var(--text-muted);
+            font-style: italic;
+            display: block;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .audit-entry {
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-light);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .audit-entry.review-required {
+            border-left-color: var(--warning);
+            background: #fffbeb;
+        }
+
+        .audit-entry.success {
+            border-left-color: var(--success);
+        }
+
+        .audit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .audit-action {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--primary);
+        }
+
+        .audit-agent {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .audit-timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .audit-content {
+            font-size: 14px;
+            color: var(--secondary);
+            line-height: 1.6;
+        }
+
+        .confidence-bar {
+            margin-top: 12px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease-out;
+        }
+
+        .confidence-fill.high { background: var(--success); }
+        .confidence-fill.medium { background: var(--warning); }
+        .confidence-fill.low { background: var(--danger); }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .sidebar {
+            border-left: 1px solid var(--border);
+            padding: 20px;
+            background: white;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .premium-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .premium-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .premium-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .compliance-list {
+            list-style: none;
+        }
+
+        .compliance-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compliance-item:last-child {
+            border-bottom: none;
+        }
+
+        .compliance-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .compliance-icon.pass {
+            background: var(--success-light);
+            color: white;
+        }
+
+        .compliance-icon.pending {
+            background: #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        .review-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .review-modal.active {
+            display: flex;
+        }
+
+        .review-modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .review-modal h2 {
+            color: var(--warning);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .review-modal p {
+            margin-bottom: 16px;
+            color: var(--secondary);
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .phase-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .phase-indicator .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <svg viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="6" fill="white" fill-opacity="0.2"/>
+                <path d="M8 12L16 8L24 12V20L16 24L8 20V12Z" stroke="white" stroke-width="2" fill="none"/>
+                <circle cx="16" cy="16" r="3" fill="white"/>
+            </svg>
+            <span>UW Assist</span>
+        </div>
+        <div class="navbar-user">
+            <div class="live-indicator" id="liveIndicator">
+                <div class="live-dot"></div>
+                <span id="liveStatus">Ready</span>
+            </div>
+            <span>Underwriter: Sarah Chen</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Commercial Casualty Underwriting Demo</h1>
+            <p>Watch Claude-powered agents process a real workers' compensation submission in real-time, with full regulatory audit trails.</p>
+            <button class="btn btn-primary btn-large" id="startBtn" onclick="startDemo()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M6.5 5.5v9l7-4.5-7-4.5z"/>
+                </svg>
+                Start Live Demo
+            </button>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="metricSubmissions">47</div>
+                <div class="metric-label">Submissions Today</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="metricAutoProcessed">94%</div>
+                <div class="metric-label">Auto-Processed</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="metricReview">3</div>
+                <div class="metric-label">Awaiting Review</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">12 min</div>
+                <div class="metric-label">Avg Processing Time</div>
+            </div>
+        </div>
+
+        <div class="workflow-panel">
+            <div class="workflow-header">
+                <div>
+                    <div class="workflow-title" id="workflowTitle">Crystal Clean Environmental Services</div>
+                    <div class="workflow-meta">
+                        <span id="workflowId">SUB-2026-001</span>
+                        <span>WC Package</span>
+                        <span>Broker: Marsh McLennan</span>
+                    </div>
+                </div>
+                <span class="status-badge status-idle" id="workflowStatus">
+                    Ready to Process
+                </span>
+            </div>
+
+            <div id="phaseIndicator" class="phase-indicator hidden">
+                <div class="spinner"></div>
+                <span id="phaseText">Processing...</span>
+            </div>
+
+            <div class="audit-container">
+                <div class="audit-trail" id="auditTrail"></div>
+
+                <div class="sidebar">
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">Final Premium</div>
+                        <div class="premium-display">
+                            <div class="premium-label">Calculated Premium</div>
+                            <div class="premium-value" id="premiumValue">--</div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">Compliance Checks</div>
+                        <ul class="compliance-list" id="complianceList">
+                            <li class="compliance-item">
+                                <span class="compliance-icon pending">-</span>
+                                State Filing (5 states)
+                            </li>
+                            <li class="compliance-item">
+                                <span class="compliance-icon pending">-</span>
+                                Form Selection
+                            </li>
+                            <li class="compliance-item">
+                                <span class="compliance-icon pending">-</span>
+                                NAIC AI Governance
+                            </li>
+                            <li class="compliance-item">
+                                <span class="compliance-icon pending">-</span>
+                                Rate Adequacy
+                            </li>
+                            <li class="compliance-item">
+                                <span class="compliance-icon pending">-</span>
+                                Data Completeness
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">Actions</div>
+                        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 8px;" onclick="exportAudit()" id="exportBtn" disabled>
+                            Export Audit Trail
+                        </button>
+                        <button class="btn btn-secondary" style="width: 100%;" onclick="resetDemo()" id="resetBtn">
+                            Reset Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="review-modal" id="reviewModal">
+        <div class="review-modal-content">
+            <h2>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                Human Review Required
+            </h2>
+            <p id="reviewReason"></p>
+            <div id="reviewDetails"></div>
+            <div class="review-actions">
+                <button class="btn btn-success" onclick="approveCheckpoint()">Approve & Continue</button>
+                <button class="btn btn-warning" onclick="requestModification()">Add Subjectivity</button>
+                <button class="btn btn-secondary" onclick="closeModal()">View Details</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>UW Assist Demo | Powered by Claude (Anthropic) | NAIC Model Bulletin Compliant</p>
+    </div>
+
+    <script>
+        let currentWorkflowId = null;
+        let pendingCheckpoints = [];
+        let eventSource = null;
+
+        async function startDemo() {
+            const btn = document.getElementById('startBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border:2px solid #ccc;border-top-color:#1a365d;border-radius:50%;animation:spin 1s linear infinite;"></div> Starting...';
+
+            // Clear previous state
+            document.getElementById('auditTrail').innerHTML = '';
+            document.getElementById('premiumValue').textContent = '--';
+            pendingCheckpoints = [];
+
+            try {
+                // Start workflow
+                const response = await fetch('/api/workflow/start', { method: 'POST' });
+                const data = await response.json();
+                currentWorkflowId = data.workflow_id;
+
+                document.getElementById('workflowId').textContent = currentWorkflowId;
+                updateStatus('processing', 'Processing');
+                document.getElementById('liveStatus').textContent = 'Live';
+
+                // Connect to SSE stream
+                connectToStream();
+
+            } catch (error) {
+                console.error('Error starting demo:', error);
+                btn.disabled = false;
+                btn.innerHTML = 'Start Live Demo';
+                alert('Error starting demo. Please try again.');
+            }
+        }
+
+        function connectToStream() {
+            eventSource = new EventSource('/api/workflow/stream');
+
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleStreamEvent(data);
+            };
+
+            eventSource.onerror = function(error) {
+                console.error('SSE Error:', error);
+                eventSource.close();
+                updateStatus('complete', 'Complete');
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('startBtn').innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M6.5 5.5v9l7-4.5-7-4.5z"/></svg> Run Again';
+                document.getElementById('exportBtn').disabled = false;
+            };
+        }
+
+        function handleStreamEvent(data) {
+            switch(data.type) {
+                case 'workflow_start':
+                    document.getElementById('workflowTitle').textContent = data.insured || 'Processing...';
+                    break;
+
+                case 'phase_start':
+                    showPhase(data.description);
+                    break;
+
+                case 'audit_entry':
+                    addAuditEntry(data.entry);
+                    hidePhase();
+                    break;
+
+                case 'checkpoint':
+                    pendingCheckpoints.push(data.checkpoint);
+                    showReviewModal(data.checkpoint);
+                    break;
+
+                case 'compliance_checks':
+                    updateComplianceChecks(data.checks);
+                    break;
+
+                case 'premium_summary':
+                    updatePremium(data.premium);
+                    break;
+
+                case 'forms_selected':
+                    // Could display forms in sidebar
+                    break;
+
+                case 'workflow_complete':
+                    completeWorkflow(data);
+                    break;
+
+                case 'error':
+                    alert('Error: ' + data.message);
+                    break;
+            }
+        }
+
+        function showPhase(description) {
+            const indicator = document.getElementById('phaseIndicator');
+            document.getElementById('phaseText').textContent = description;
+            indicator.classList.remove('hidden');
+        }
+
+        function hidePhase() {
+            document.getElementById('phaseIndicator').classList.add('hidden');
+        }
+
+        function addAuditEntry(entry) {
+            const container = document.getElementById('auditTrail');
+
+            const confidence = entry.confidence_score * 100;
+            const confidenceClass = confidence >= 90 ? 'high' : confidence >= 75 ? 'medium' : 'low';
+            const entryClass = entry.human_review_required ? 'review-required' :
+                              entry.action.includes('complete') || entry.action.includes('validation') ? 'success' : '';
+
+            const actionDisplay = formatAction(entry.action);
+            const rationaleDisplay = entry.decision_rationale.length > 300
+                ? entry.decision_rationale.substring(0, 300) + '...'
+                : entry.decision_rationale;
+
+            const html = `
+                <div class="audit-entry ${entryClass}">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">${actionDisplay}</div>
+                            <div class="audit-agent">${entry.agent_id}</div>
+                        </div>
+                        <span class="audit-timestamp">${formatTime(entry.timestamp)}</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>${rationaleDisplay.replace(/\|/g, '<br>')}</p>
+                        ${entry.human_review_required ? '<p style="color: var(--warning); font-weight: 600; margin-top: 8px;">⚠️ Flagged for Human Review</p>' : ''}
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill ${confidenceClass}" style="width: ${confidence}%;"></div>
+                    </div>
+                    <div class="confidence-label">
+                        <span>Confidence: ${confidence.toFixed(0)}%</span>
+                        <span>${entry.sop_reference || ''}</span>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatAction(action) {
+            return action.split('_').map(word =>
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function updateStatus(status, text) {
+            const badge = document.getElementById('workflowStatus');
+            badge.className = 'status-badge status-' + status;
+            badge.textContent = text;
+        }
+
+        function updatePremium(premium) {
+            if (premium && premium.final_premium) {
+                document.getElementById('premiumValue').textContent =
+                    '$' + premium.final_premium.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            }
+        }
+
+        function updateComplianceChecks(checks) {
+            const list = document.getElementById('complianceList');
+            list.innerHTML = '';
+
+            // Group checks by type
+            const grouped = {};
+            checks.forEach(check => {
+                const name = check.check_name.replace(' - IL', '').replace(' - IN', '')
+                    .replace(' - OH', '').replace(' - MI', '').replace(' - WI', '');
+                if (!grouped[name]) {
+                    grouped[name] = { passed: check.passed, count: 1 };
+                } else {
+                    grouped[name].count++;
+                    if (!check.passed) grouped[name].passed = false;
+                }
+            });
+
+            Object.entries(grouped).forEach(([name, data]) => {
+                const icon = data.passed ? '✓' : '✗';
+                const iconClass = data.passed ? 'pass' : 'fail';
+                const displayName = data.count > 1 ? `${name} (${data.count} states)` : name;
+
+                list.innerHTML += `
+                    <li class="compliance-item">
+                        <span class="compliance-icon ${iconClass}">${icon}</span>
+                        ${displayName}
+                    </li>
+                `;
+            });
+        }
+
+        function showReviewModal(checkpoint) {
+            document.getElementById('reviewReason').textContent = checkpoint.trigger_reason;
+            document.getElementById('reviewDetails').innerHTML = `
+                <p><strong>Checkpoint ID:</strong> ${checkpoint.checkpoint_id}</p>
+                <p><strong>Triggered by:</strong> ${checkpoint.triggered_by}</p>
+            `;
+            document.getElementById('reviewModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('reviewModal').classList.remove('active');
+        }
+
+        async function approveCheckpoint() {
+            if (pendingCheckpoints.length === 0) return;
+
+            const checkpoint = pendingCheckpoints.shift();
+
+            try {
+                await fetch(`/api/workflow/${currentWorkflowId}/approve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        checkpoint_id: checkpoint.checkpoint_id,
+                        decision: 'approved',
+                        reviewer: 'Sarah Chen',
+                        notes: 'Approved during live demo'
+                    })
+                });
+
+                closeModal();
+
+                // Add approval entry to audit trail
+                addAuditEntry({
+                    timestamp: new Date().toISOString(),
+                    agent_id: 'human_reviewer',
+                    action: 'human_approval',
+                    decision_rationale: `Checkpoint approved by Sarah Chen. Original trigger: ${checkpoint.trigger_reason}`,
+                    confidence_score: 1.0,
+                    human_review_required: false,
+                    sop_reference: 'Human Oversight Protocol'
+                });
+
+            } catch (error) {
+                console.error('Error approving checkpoint:', error);
+            }
+        }
+
+        function requestModification() {
+            closeModal();
+            alert('In production, this would add a subjectivity requiring the insured to provide additional documentation (e.g., safety program, loss control measures) before binding.');
+        }
+
+        function completeWorkflow(data) {
+            hidePhase();
+
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            const status = data.status === 'blocked_human_required' ? 'review' : 'complete';
+            const statusText = data.status === 'blocked_human_required' ? 'Human Review' : 'Ready for Quote';
+            updateStatus(status, statusText);
+
+            document.getElementById('liveStatus').textContent = 'Complete';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('startBtn').innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M6.5 5.5v9l7-4.5-7-4.5z"/></svg> Run Again';
+            document.getElementById('exportBtn').disabled = false;
+        }
+
+        async function exportAudit() {
+            if (!currentWorkflowId) return;
+
+            try {
+                const response = await fetch(`/api/workflow/${currentWorkflowId}/export/naic`);
+                const data = await response.json();
+
+                // Download as JSON
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `audit_export_${currentWorkflowId}_naic.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+            } catch (error) {
+                console.error('Error exporting audit:', error);
+                alert('Error exporting audit trail');
+            }
+        }
+
+        function resetDemo() {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            currentWorkflowId = null;
+            pendingCheckpoints = [];
+
+            document.getElementById('auditTrail').innerHTML = '';
+            document.getElementById('premiumValue').textContent = '--';
+            document.getElementById('workflowTitle').textContent = 'Crystal Clean Environmental Services';
+            document.getElementById('workflowId').textContent = 'SUB-2026-001';
+            updateStatus('idle', 'Ready to Process');
+            document.getElementById('liveStatus').textContent = 'Ready';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('startBtn').innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M6.5 5.5v9l7-4.5-7-4.5z"/></svg> Start Live Demo';
+            document.getElementById('exportBtn').disabled = true;
+
+            // Reset compliance checks
+            document.getElementById('complianceList').innerHTML = `
+                <li class="compliance-item"><span class="compliance-icon pending">-</span> State Filing (5 states)</li>
+                <li class="compliance-item"><span class="compliance-icon pending">-</span> Form Selection</li>
+                <li class="compliance-item"><span class="compliance-icon pending">-</span> NAIC AI Governance</li>
+                <li class="compliance-item"><span class="compliance-icon pending">-</span> Rate Adequacy</li>
+                <li class="compliance-item"><span class="compliance-icon pending">-</span> Data Completeness</li>
+            `;
+        }
+    </script>
+</body>
+</html>

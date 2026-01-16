@@ -1,0 +1,329 @@
+{
+  "sop_id": "SOP-WC-001",
+  "title": "Workers Compensation Rating - New Business",
+  "version": "2.3",
+  "effective_date": "2025-01-01",
+  "last_updated": "2025-12-15",
+  "owner": "Commercial Lines Underwriting Operations",
+  "applicable_states": ["IL", "IN", "OH", "MI", "WI", "MN", "IA", "MO", "KY"],
+  "applicable_classes": ["All commercial WC"],
+
+  "overview": {
+    "purpose": "This SOP defines the standard workflow for rating new business Workers Compensation submissions in the US Retail Casualty unit.",
+    "scope": "Applies to all WC new business submissions with estimated premium > $25,000",
+    "key_systems": ["Duck Creek Policy", "IntelliRisk", "NCCI WebPDR", "ISO ClaimSearch"]
+  },
+
+  "rating_steps": [
+    {
+      "step": 1,
+      "name": "Validate Named Insured",
+      "required_fields": ["legal_entity_name", "fein", "entity_type", "years_in_business"],
+      "validation_rules": [
+        "FEIN must match IRS database format (XX-XXXXXXX)",
+        "Entity name must match state filing records",
+        "Entity type must be valid (LLC, Corp, Partnership, Sole Prop)",
+        "Years in business must be >= 0"
+      ],
+      "duck_creek_fields": [
+        {"field": "PolicyHolder.LegalName", "source": "legal_entity_name"},
+        {"field": "PolicyHolder.FEIN", "source": "fein"},
+        {"field": "PolicyHolder.EntityType", "source": "entity_type"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": null,
+      "estimated_time_manual": "5 minutes",
+      "common_errors": [
+        "Transposed digits in FEIN",
+        "Using DBA instead of legal name"
+      ]
+    },
+    {
+      "step": 2,
+      "name": "Classify Operations",
+      "required_fields": ["sic_code", "naics_code", "class_codes", "operations_description"],
+      "validation_rules": [
+        "Class codes must match NCCI/state bureau guidelines",
+        "Governing class code determined by highest payroll",
+        "SIC/NAICS must align with class code selection",
+        "Operations description must support class code assignment"
+      ],
+      "decision_logic": {
+        "governing_class": "Class code with highest payroll becomes governing class",
+        "class_validation": "Cross-reference NCCI Scopes Manual for state-specific rules",
+        "hazard_group": "Assign hazard group per NCCI filing"
+      },
+      "duck_creek_fields": [
+        {"field": "Risk.GoverningClassCode", "source": "class_codes[highest_payroll]"},
+        {"field": "Risk.SICCode", "source": "sic_code"},
+        {"field": "Risk.NAICSCode", "source": "naics_code"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": {
+        "condition": "class_code_uncertainty > 0.85 OR multiple_valid_classifications",
+        "escalation": "Senior Underwriter review required"
+      },
+      "estimated_time_manual": "15 minutes",
+      "common_errors": [
+        "Incorrect governing class assignment",
+        "Missing ancillary class codes",
+        "Class code not approved for state"
+      ]
+    },
+    {
+      "step": 3,
+      "name": "Enter Payroll by Classification",
+      "required_fields": ["class_code", "state", "payroll_amount", "employee_count"],
+      "validation_rules": [
+        "Payroll must be positive number",
+        "Employee count must align with payroll (avg salary reasonableness check)",
+        "All states must have at least one class code entry",
+        "Total payroll must match application total"
+      ],
+      "reasonableness_checks": {
+        "avg_salary_min": 25000,
+        "avg_salary_max": 250000,
+        "payroll_per_employee": "Payroll / Employee Count must be within range"
+      },
+      "duck_creek_fields": [
+        {"field": "ClassificationPayroll.ClassCode", "source": "class_code"},
+        {"field": "ClassificationPayroll.State", "source": "state"},
+        {"field": "ClassificationPayroll.EstimatedPayroll", "source": "payroll_amount"},
+        {"field": "ClassificationPayroll.EmployeeCount", "source": "employee_count"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": {
+        "condition": "avg_salary outside reasonableness range",
+        "escalation": "Verify payroll figures with broker"
+      },
+      "estimated_time_manual": "10 minutes"
+    },
+    {
+      "step": 4,
+      "name": "Apply Experience Modification",
+      "required_fields": ["experience_mod", "mod_effective_date", "mod_state", "ncci_rating_id"],
+      "validation_rules": [
+        "E-mod must be retrieved from NCCI/state bureau or verified against bureau records",
+        "Mod effective date must align with policy effective date",
+        "FEIN on mod worksheet must match insured FEIN",
+        "Interstate mod must be applied for multi-state risks"
+      ],
+      "mod_thresholds": {
+        "auto_approve_max": 1.15,
+        "senior_review_min": 1.25,
+        "decline_threshold": 1.75
+      },
+      "duck_creek_fields": [
+        {"field": "ExperienceRating.ModificationFactor", "source": "experience_mod"},
+        {"field": "ExperienceRating.EffectiveDate", "source": "mod_effective_date"},
+        {"field": "ExperienceRating.RatingState", "source": "mod_state"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": {
+        "condition": "experience_mod > 1.15 AND hazard_group in ['G', 'F']",
+        "escalation": "High mod with high hazard requires underwriter review"
+      },
+      "estimated_time_manual": "10 minutes"
+    },
+    {
+      "step": 5,
+      "name": "Select Issuing Company",
+      "required_fields": ["states", "line_of_business", "total_premium_estimate"],
+      "validation_rules": [
+        "Issuing company must be licensed in all requested states",
+        "Issuing company must have approved filings for all class codes",
+        "Premium must be within company's binding authority"
+      ],
+      "issuing_company_matrix": {
+        "national_union_fire": {
+          "states": ["ALL_US"],
+          "excluded_classes": ["maritime_only"],
+          "max_premium": 5000000
+        },
+        "aig_property_casualty": {
+          "states": ["ALL_US_EXCEPT_TX"],
+          "excluded_classes": [],
+          "max_premium": 10000000
+        },
+        "illinois_national": {
+          "states": ["IL", "IN", "WI", "MI", "OH", "MN", "IA"],
+          "excluded_classes": [],
+          "max_premium": 2500000
+        }
+      },
+      "duck_creek_fields": [
+        {"field": "Policy.IssuingCompany", "source": "selected_company"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": null,
+      "estimated_time_manual": "5 minutes"
+    },
+    {
+      "step": 6,
+      "name": "Select Forms and Endorsements",
+      "required_fields": ["state", "class_codes", "exposures", "coverage_options"],
+      "form_categories": {
+        "mandatory_base": [
+          {"form": "WC 00 00 00 A", "name": "Workers Compensation and Employers Liability Insurance Policy", "always_required": true}
+        ],
+        "state_mandatory": {
+          "IL": ["WC 01 04 01", "WC 01 04 02"],
+          "IN": ["WC 15 03 01", "WC 15 03 02"],
+          "OH": ["WC 33 03 01", "WC 33 03 05"],
+          "MI": ["WC 22 03 01", "WC 22 03 02"],
+          "WI": ["WC 48 03 01", "WC 48 03 02"]
+        },
+        "exposure_driven": {
+          "uslh_exposure": {"form": "WC 00 01 06 A", "name": "Longshore and Harbor Workers Coverage Endorsement"},
+          "voluntary_compensation": {"form": "WC 00 03 03", "name": "Voluntary Compensation Endorsement"},
+          "foreign_coverage": {"form": "WC 00 02 01", "name": "Foreign Voluntary Coverage Endorsement"}
+        },
+        "multi_state": {
+          "all_other_states": {"form": "WC 00 03 01 A", "name": "Other States Insurance Endorsement"}
+        }
+      },
+      "decision_logic": {
+        "uslh": "If operations include maritime/port/dock work, add WC 00 01 06 A",
+        "aos": "If all_other_states requested and not monopolistic state employer, add WC 00 03 01 A",
+        "state_specific": "Always include state-mandatory forms for each covered state"
+      },
+      "duck_creek_fields": [
+        {"field": "Forms.SelectedForms", "source": "form_list"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": {
+        "condition": "unusual_exposure OR form_count > 15",
+        "escalation": "Complex form selection requires review"
+      },
+      "estimated_time_manual": "20 minutes"
+    },
+    {
+      "step": 7,
+      "name": "Calculate Premium",
+      "required_fields": ["rated_payroll", "class_codes", "experience_mod", "schedule_credits"],
+      "calculation_formula": {
+        "manual_premium": "SUM(payroll * manual_rate / 100) for each class/state",
+        "modified_premium": "manual_premium * experience_mod",
+        "standard_premium": "modified_premium * (1 - schedule_credit)",
+        "final_premium": "standard_premium + expense_constant + surcharges - discounts"
+      },
+      "schedule_credit_guidelines": {
+        "max_credit": 0.25,
+        "max_debit": 0.25,
+        "factors": [
+          "Safety program quality",
+          "Management experience",
+          "Loss control measures",
+          "Financial stability"
+        ]
+      },
+      "duck_creek_fields": [
+        {"field": "Premium.ManualPremium", "source": "manual_premium"},
+        {"field": "Premium.ModifiedPremium", "source": "modified_premium"},
+        {"field": "Premium.ScheduleCredit", "source": "schedule_credit"},
+        {"field": "Premium.FinalPremium", "source": "final_premium"}
+      ],
+      "agent_executable": true,
+      "human_review_trigger": {
+        "condition": "schedule_credit > 0.15 OR schedule_debit > 0.10",
+        "escalation": "Schedule modification outside normal range requires approval"
+      },
+      "estimated_time_manual": "15 minutes"
+    },
+    {
+      "step": 8,
+      "name": "Review Loss History",
+      "required_fields": ["loss_runs", "policy_years", "claim_details"],
+      "analysis_requirements": [
+        "Calculate 5-year loss ratio",
+        "Identify large losses (>$100K)",
+        "Identify loss trends (frequency and severity)",
+        "Flag OSHA citations or regulatory issues",
+        "Identify subrogation potential"
+      ],
+      "loss_ratio_thresholds": {
+        "excellent": {"max": 0.40, "action": "Eligible for maximum schedule credit"},
+        "good": {"max": 0.60, "action": "Standard pricing"},
+        "marginal": {"max": 0.80, "action": "Reduced schedule credit, increased monitoring"},
+        "poor": {"max": 1.00, "action": "Senior underwriter review required"},
+        "unacceptable": {"min": 1.00, "action": "Decline or significant debit"}
+      },
+      "agent_executable": true,
+      "human_review_trigger": {
+        "condition": "loss_ratio > 0.75 OR large_loss_present OR osha_citation",
+        "escalation": "Adverse loss history requires underwriter analysis"
+      },
+      "estimated_time_manual": "30 minutes"
+    }
+  ],
+
+  "quality_checkpoints": [
+    {
+      "checkpoint": "Pre-Quote Review",
+      "trigger": "Before quote generation",
+      "required_validations": [
+        "All required fields populated",
+        "Class codes validated against NCCI",
+        "Experience mod verified",
+        "Forms selection complete",
+        "Premium calculation verified"
+      ]
+    },
+    {
+      "checkpoint": "Bind Review",
+      "trigger": "Before policy bind",
+      "required_validations": [
+        "Broker quote acceptance received",
+        "Subjectivities cleared",
+        "Payment terms confirmed",
+        "Reinsurance approval if needed"
+      ]
+    }
+  ],
+
+  "common_errors_prevention": [
+    {
+      "error": "Wrong issuing company selection",
+      "frequency": "15% of submissions",
+      "cause": "State licensing not verified",
+      "prevention": "Always validate state licensing before company selection",
+      "agent_prevention": "Automated license verification lookup"
+    },
+    {
+      "error": "Missing mandatory endorsement for exposure type",
+      "frequency": "12% of submissions",
+      "cause": "USL&H or special exposure not identified",
+      "prevention": "Cross-reference class code with endorsement requirements",
+      "agent_prevention": "Automated exposure-to-form mapping"
+    },
+    {
+      "error": "Incorrect experience mod application",
+      "frequency": "8% of submissions",
+      "cause": "Mod not verified against NCCI records",
+      "prevention": "Always retrieve mod from official bureau source",
+      "agent_prevention": "NCCI WebPDR integration"
+    },
+    {
+      "error": "Class code assignment error",
+      "frequency": "10% of submissions",
+      "cause": "Operations description misinterpreted",
+      "prevention": "Verify class code against NCCI Scopes Manual",
+      "agent_prevention": "LLM classification with confidence scoring"
+    }
+  ],
+
+  "regulatory_requirements": {
+    "naic_model_bulletin": {
+      "requirement": "Document AI decision rationale",
+      "compliance": "All agent decisions logged with explanation"
+    },
+    "state_rate_filings": {
+      "requirement": "Use filed and approved rates only",
+      "compliance": "Duck Creek enforces filed rate usage"
+    },
+    "data_privacy": {
+      "requirement": "Protect PII per state regulations",
+      "compliance": "Claimant names anonymized in audit logs"
+    }
+  }
+}

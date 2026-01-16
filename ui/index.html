@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UW Assist - Underwriting Operations Agent Dashboard</title>
+    <style>
+        /* Clean, professional styling - enterprise appropriate */
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --secondary: #4a5568;
+            --success: #276749;
+            --success-light: #48bb78;
+            --warning: #c05621;
+            --warning-light: #ed8936;
+            --danger: #9b2c2c;
+            --danger-light: #fc8181;
+            --bg: #f7fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text: #2d3748;
+            --text-muted: #718096;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .navbar-brand svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .metric-change {
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .metric-change.positive {
+            color: var(--success);
+        }
+
+        .metric-change.negative {
+            color: var(--danger);
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Workflow Cards */
+        .workflow-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .workflow-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workflow-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .workflow-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-processing {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-complete {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-review {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-quote {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        /* Audit Trail */
+        .audit-trail {
+            padding: 16px 20px;
+            background: #f8fafc;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .audit-entry {
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-light);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .audit-entry.human-required {
+            border-left-color: var(--warning);
+        }
+
+        .audit-entry.error {
+            border-left-color: var(--danger);
+        }
+
+        .audit-entry.success {
+            border-left-color: var(--success);
+        }
+
+        .audit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .audit-action {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .audit-agent {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .audit-timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .audit-content {
+            font-size: 14px;
+            color: var(--secondary);
+            line-height: 1.6;
+        }
+
+        .audit-content p {
+            margin-bottom: 8px;
+        }
+
+        .audit-content ul {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        /* Confidence Bar */
+        .confidence-container {
+            margin-top: 12px;
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .confidence-fill.high {
+            background: var(--success);
+        }
+
+        .confidence-fill.medium {
+            background: var(--warning);
+        }
+
+        .confidence-fill.low {
+            background: var(--danger);
+        }
+
+        .confidence-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Review Panel */
+        .review-panel {
+            padding: 16px 20px;
+            background: #fffbeb;
+            border-top: 1px solid #fcd34d;
+        }
+
+        .review-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        /* Compliance Checks */
+        .compliance-section {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .compliance-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .compliance-check .icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .compliance-check.passed .icon {
+            background: var(--success-light);
+            color: white;
+        }
+
+        .compliance-check.failed .icon {
+            background: var(--danger-light);
+            color: white;
+        }
+
+        /* Premium Summary */
+        .premium-summary {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .premium-item {
+            text-align: center;
+        }
+
+        .premium-item-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .premium-item-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .premium-item-value.highlight {
+            font-size: 24px;
+            color: var(--success);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 0 20px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Live indicator */
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--success);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="32" height="32" rx="6" fill="white" fill-opacity="0.2"/>
+                <path d="M8 12L16 8L24 12V20L16 24L8 20V12Z" stroke="white" stroke-width="2" fill="none"/>
+                <circle cx="16" cy="16" r="3" fill="white"/>
+            </svg>
+            <span>UW Assist</span>
+        </div>
+        <div class="navbar-user">
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                Live Demo
+            </div>
+            <span>Underwriter: Sarah Chen</span>
+            <div class="user-avatar">SC</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Underwriting Operations Dashboard</h1>
+                <p class="page-subtitle">AI-Assisted Commercial Casualty Processing</p>
+            </div>
+            <div>
+                <button class="btn btn-secondary" onclick="exportAudit()">Export Audit Trail</button>
+                <button class="btn btn-primary" onclick="processNewSubmission()">New Submission</button>
+            </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Submissions Today</div>
+                <div class="metric-value">47</div>
+                <div class="metric-change positive">+12% vs. last week</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Auto-Processed</div>
+                <div class="metric-value">94%</div>
+                <div class="metric-change positive">+8% vs. target</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Awaiting Review</div>
+                <div class="metric-value">3</div>
+                <div class="metric-change">Human oversight items</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Avg. Processing Time</div>
+                <div class="metric-value">12 min</div>
+                <div class="metric-change positive">-76% vs. manual</div>
+            </div>
+        </div>
+
+        <!-- Active Workflows Section -->
+        <div class="section-header">
+            <h2 class="section-title">Active Workflows</h2>
+            <div class="section-actions">
+                <button class="btn btn-secondary">Filter</button>
+                <button class="btn btn-secondary">Sort by: Most Recent</button>
+            </div>
+        </div>
+
+        <!-- Workflow Card - Human Review Required -->
+        <div class="workflow-card">
+            <div class="workflow-header">
+                <div>
+                    <div class="workflow-title">Crystal Clean Environmental Services</div>
+                    <div class="workflow-meta">
+                        <span>SUB-2026-001</span>
+                        <span>WC/GL Package</span>
+                        <span>Broker: Marsh McLennan</span>
+                    </div>
+                </div>
+                <span class="status-badge status-review">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                        <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="6" cy="6" r="2" fill="currentColor"/>
+                    </svg>
+                    Human Review Required
+                </span>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active">Audit Trail</div>
+                <div class="tab">Extracted Data</div>
+                <div class="tab">Premium</div>
+                <div class="tab">Forms</div>
+                <div class="tab">Compliance</div>
+            </div>
+
+            <div class="audit-trail">
+                <div class="audit-entry success">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Workflow Initiated</div>
+                            <div class="audit-agent">orchestrator_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:41 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>New submission received from broker Marsh McLennan. Initiating automated processing workflow for Crystal Clean Environmental Services, LLC.</p>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill high" style="width: 100%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 100%</span>
+                            <span>SOP-WC-001, Workflow Entry</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-entry">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Document Extraction Complete</div>
+                            <div class="audit-agent">intake_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:45 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>Extracted 23 fields from broker submission.</p>
+                        <ul>
+                            <li>Named Insured: Crystal Clean Environmental Services, LLC (FEIN: 12-3456789)</li>
+                            <li>Policy Period: 03/01/2026 - 03/01/2027</li>
+                            <li>Workers Compensation coverage for 5 states: IL, IN, OH, MI, WI</li>
+                            <li>Total estimated payroll: $22,650,000</li>
+                            <li>USL&H (Longshore) exposure identified at Gary, IN port facility</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill high" style="width: 92%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 92%</span>
+                            <span>SOP-WC-001, Steps 1-2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-entry">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Loss History Analysis</div>
+                            <div class="audit-agent">orchestrator_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:47 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>5-year loss history analyzed. 47 total claims, $2,847,500 total incurred.</p>
+                        <ul>
+                            <li>5-year loss ratio: 44% (within acceptable range)</li>
+                            <li>2 large losses over $100K identified</li>
+                            <li>OSHA citation present (2024 chemical burn incident - $625K incurred)</li>
+                            <li>Experience mod increased from 0.94 (2023) to 1.24 (2026)</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill medium" style="width: 75%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 75%</span>
+                            <span>SOP-WC-001, Step 8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-entry">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Issuing Company Selection</div>
+                            <div class="audit-agent">rating_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:49 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>Selected <strong>National Union Fire Insurance Company of Pittsburgh, PA</strong> (NAIC: 19445).</p>
+                        <p>Rationale: Licensed and admitted in all 5 requested states (IL, IN, OH, MI, WI). Estimated premium of $2,108,500 is within company capacity. Has approved filings for class codes 4741, 4771, 8810.</p>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill high" style="width: 98%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 98%</span>
+                            <span>SOP-WC-001, Step 5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-entry human-required">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Experience Modification Review</div>
+                            <div class="audit-agent">rating_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:51 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p><strong>Human Review Required:</strong> Experience mod 1.24 exceeds guideline threshold of 1.15 for hazardous operations.</p>
+                        <p>Contributing factors:</p>
+                        <ul>
+                            <li>2024 chemical burn claim: $625,000 incurred (open, in litigation)</li>
+                            <li>OSHA citation issued for PPE and training deficiencies</li>
+                            <li>Mod increased 32% year-over-year (from 0.94 to 1.24)</li>
+                        </ul>
+                        <p>Recommendation: Senior underwriter review required per SOP-WC-001, Step 4 guidelines.</p>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill medium" style="width: 75%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 75%</span>
+                            <span>SOP-WC-001, Step 4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-entry">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Form Selection Complete</div>
+                            <div class="audit-agent">rating_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:53 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>Selected 14 forms per SOP-WC-001 requirements:</p>
+                        <ul>
+                            <li><strong>WC 00 00 00 A</strong> - Standard Policy (base form)</li>
+                            <li><strong>WC 00 01 06 A</strong> - USL&H Coverage (required for IN port operations)</li>
+                            <li><strong>WC 00 03 01 A</strong> - Other States Insurance (AOS requested)</li>
+                            <li>State-specific endorsements for IL, IN, OH, MI, WI (10 forms)</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill high" style="width: 95%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 95%</span>
+                            <span>SOP-WC-001, Step 6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-entry success">
+                    <div class="audit-header">
+                        <div>
+                            <div class="audit-action">Compliance Validation Passed</div>
+                            <div class="audit-agent">compliance_agent_v1.0</div>
+                        </div>
+                        <span class="audit-timestamp">10:23:55 AM</span>
+                    </div>
+                    <div class="audit-content">
+                        <p>All compliance checks passed (8/8):</p>
+                        <ul>
+                            <li>State filing compliance: All 5 states validated</li>
+                            <li>Form selection: All required forms present</li>
+                            <li>NAIC AI governance: 100% of decisions have documented rationale</li>
+                            <li>Rate adequacy: Within filed guidelines</li>
+                            <li>Data completeness: All required fields present</li>
+                            <li>Experience mod: Valid range (verified)</li>
+                        </ul>
+                    </div>
+                    <div class="confidence-container">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill high" style="width: 100%;"></div>
+                        </div>
+                        <div class="confidence-label">
+                            <span>Confidence: 100%</span>
+                            <span>SOP-WC-001, Quality Checkpoints</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Panel -->
+            <div class="review-panel">
+                <div class="review-panel-header">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    Pending Human Review: Experience Modification
+                </div>
+                <p style="font-size: 14px; color: var(--text);">
+                    The experience mod of 1.24 exceeds the 1.15 threshold for hazardous waste operations (class codes 4741, 4771).
+                    Please review the loss history and determine appropriate action.
+                </p>
+                <div class="review-actions">
+                    <button class="btn btn-success" onclick="approveCheckpoint()">Approve & Continue</button>
+                    <button class="btn btn-warning" onclick="requestModification()">Request Safety Program</button>
+                    <button class="btn btn-secondary" onclick="viewFullHistory()">View Full Loss History</button>
+                </div>
+            </div>
+
+            <!-- Premium Summary -->
+            <div class="premium-summary">
+                <div class="premium-item">
+                    <div class="premium-item-label">Manual Premium</div>
+                    <div class="premium-item-value">$1,701,456</div>
+                </div>
+                <div class="premium-item">
+                    <div class="premium-item-label">Experience Mod</div>
+                    <div class="premium-item-value">1.24</div>
+                </div>
+                <div class="premium-item">
+                    <div class="premium-item-label">Schedule Credit</div>
+                    <div class="premium-item-value">-10%</div>
+                </div>
+                <div class="premium-item">
+                    <div class="premium-item-label">Final Premium</div>
+                    <div class="premium-item-value highlight">$1,901,823</div>
+                </div>
+            </div>
+
+            <!-- Compliance Section -->
+            <div class="compliance-section">
+                <div style="font-weight: 600; margin-bottom: 12px;">Compliance Validation</div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                    <div class="compliance-check passed">
+                        <div class="icon">&#10003;</div>
+                        <span>State Filing (IL, IN, OH, MI, WI)</span>
+                    </div>
+                    <div class="compliance-check passed">
+                        <div class="icon">&#10003;</div>
+                        <span>Form Selection</span>
+                    </div>
+                    <div class="compliance-check passed">
+                        <div class="icon">&#10003;</div>
+                        <span>NAIC AI Governance</span>
+                    </div>
+                    <div class="compliance-check passed">
+                        <div class="icon">&#10003;</div>
+                        <span>Rate Adequacy</span>
+                    </div>
+                    <div class="compliance-check passed">
+                        <div class="icon">&#10003;</div>
+                        <span>Data Completeness</span>
+                    </div>
+                    <div class="compliance-check passed">
+                        <div class="icon">&#10003;</div>
+                        <span>Experience Mod Valid</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Second Workflow - Complete -->
+        <div class="workflow-card">
+            <div class="workflow-header">
+                <div>
+                    <div class="workflow-title">Midwest Manufacturing Corp</div>
+                    <div class="workflow-meta">
+                        <span>SUB-2026-002</span>
+                        <span>Workers Compensation</span>
+                        <span>Broker: Aon</span>
+                    </div>
+                </div>
+                <span class="status-badge status-quote">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                        <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" fill="none"/>
+                    </svg>
+                    Ready for Quote
+                </span>
+            </div>
+            <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 14px;">Processed in 8 minutes | 12 AI decisions | 0 human reviews required</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary">View Details</button>
+                    <button class="btn btn-primary">Generate Quote</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Third Workflow - Processing -->
+        <div class="workflow-card">
+            <div class="workflow-header">
+                <div>
+                    <div class="workflow-title">TechServe Solutions Inc</div>
+                    <div class="workflow-meta">
+                        <span>SUB-2026-003</span>
+                        <span>GL/Cyber Package</span>
+                        <span>Broker: Willis Towers Watson</span>
+                    </div>
+                </div>
+                <span class="status-badge status-processing">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                        <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="20" stroke-dashoffset="5">
+                            <animateTransform attributeName="transform" type="rotate" from="0 6 6" to="360 6 6" dur="1s" repeatCount="indefinite"/>
+                        </circle>
+                    </svg>
+                    Processing
+                </span>
+            </div>
+            <div style="padding: 16px 20px;">
+                <div style="color: var(--text-muted); font-size: 14px; margin-bottom: 8px;">Currently: Extracting document data...</div>
+                <div class="confidence-bar" style="height: 4px;">
+                    <div class="confidence-fill high" style="width: 35%; animation: progress 2s infinite;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>UW Assist v1.0 | Commercial Casualty Underwriting Operations Demo</p>
+        <p>Powered by Claude (Anthropic) | NAIC Model Bulletin Compliant</p>
+    </div>
+
+    <style>
+        @keyframes progress {
+            0% { width: 35%; }
+            50% { width: 55%; }
+            100% { width: 35%; }
+        }
+    </style>
+
+    <script>
+        // Demo interactions
+        function approveCheckpoint() {
+            alert('Checkpoint approved. Workflow will continue to quote generation.\n\nIn production, this would:\n1. Record human approval in audit trail\n2. Update workflow status\n3. Trigger quote generation');
+        }
+
+        function requestModification() {
+            alert('Safety program requirement added.\n\nIn production, this would:\n1. Add subjectivity for safety program documentation\n2. Send notification to broker\n3. Hold quote pending receipt');
+        }
+
+        function viewFullHistory() {
+            alert('Opening full loss history view...\n\nThis would display:\n- Complete 5-year claims detail\n- Loss trending analysis\n- OSHA citation details\n- Subrogation status');
+        }
+
+        function exportAudit() {
+            alert('Exporting audit trail...\n\nFormats available:\n- NAIC Model Bulletin (JSON)\n- Colorado AI Act (JSON)\n- NY DFS Format (JSON)\n- CSV Summary');
+        }
+
+        function processNewSubmission() {
+            alert('New submission intake...\n\nThis would open the submission upload interface for:\n- Email import\n- Document upload\n- ACORD form processing');
+        }
+    </script>
+</body>
+</html>

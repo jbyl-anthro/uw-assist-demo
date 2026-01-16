@@ -1,0 +1,250 @@
+{
+  "carrier": "Hartford Fire Insurance",
+  "policy_number": "52WECAB1234",
+  "insured": "Crystal Clean Environmental Services LLC",
+  "as_of_date": "2026-01-10",
+  "prepared_by": "Hartford Claims Department",
+
+  "policies": [
+    {
+      "policy_period": "03/01/2025 - 03/01/2026",
+      "line_of_business": "Workers Compensation",
+      "earned_premium": 1456000,
+      "status": "In Force"
+    },
+    {
+      "policy_period": "03/01/2024 - 03/01/2025",
+      "line_of_business": "Workers Compensation",
+      "earned_premium": 1380000,
+      "status": "Expired"
+    },
+    {
+      "policy_period": "03/01/2023 - 03/01/2024",
+      "line_of_business": "Workers Compensation",
+      "earned_premium": 1275000,
+      "status": "Expired"
+    },
+    {
+      "policy_period": "03/01/2022 - 03/01/2023",
+      "line_of_business": "Workers Compensation",
+      "earned_premium": 1198000,
+      "status": "Expired"
+    },
+    {
+      "policy_period": "03/01/2021 - 03/01/2022",
+      "line_of_business": "Workers Compensation",
+      "earned_premium": 1145000,
+      "status": "Expired"
+    }
+  ],
+
+  "experience_summary": {
+    "five_year_totals": {
+      "total_incurred": 2847500,
+      "total_paid": 2123000,
+      "total_reserves": 724500,
+      "claim_count": 47,
+      "open_claims": 5,
+      "closed_claims": 42
+    },
+    "experience_mod_history": {
+      "2026": 1.24,
+      "2025": 1.18,
+      "2024": 1.02,
+      "2023": 0.94,
+      "2022": 0.91
+    }
+  },
+
+  "loss_ratio_by_year": {
+    "2025": { "ratio": 0.52, "premium": 1456000, "incurred": 757000 },
+    "2024": { "ratio": 0.89, "premium": 1380000, "incurred": 1228200 },
+    "2023": { "ratio": 0.42, "premium": 1275000, "incurred": 535500 },
+    "2022": { "ratio": 0.18, "premium": 1198000, "incurred": 215640 },
+    "2021": { "ratio": 0.10, "premium": 1145000, "incurred": 114500 }
+  },
+
+  "claims": [
+    {
+      "claim_number": "WC-2024-0847",
+      "policy_period": "03/01/2024 - 03/01/2025",
+      "date_of_loss": "2024-06-15",
+      "date_reported": "2024-06-15",
+      "claimant": "J. Martinez",
+      "claimant_occupation": "Hazmat Technician",
+      "injury_type": "Chemical burn - arms, face, respiratory",
+      "injury_description": "Employee sustained chemical burns to forearms and face during transfer of industrial solvent from collection tanker. Solvent splash also caused respiratory irritation requiring hospitalization.",
+      "body_part": "Arms, Face, Lungs",
+      "cause": "Chemical exposure during container transfer",
+      "class_code": "4741",
+      "state": "IL",
+      "location": "Elgin, IL - Main Facility",
+      "status": "Open",
+      "litigation": true,
+      "litigation_details": "Claimant represented by counsel. Dispute over permanent disability rating.",
+      "regulatory_involvement": {
+        "osha_citation": true,
+        "osha_citation_number": "OSHA-2024-IL-00847",
+        "osha_fine": 87500,
+        "citation_description": "Failure to provide adequate PPE; Inadequate hazard communication training",
+        "citation_status": "Settled"
+      },
+      "financials": {
+        "total_incurred": 625000,
+        "paid_medical": 187000,
+        "paid_indemnity": 145000,
+        "paid_expense": 55000,
+        "reserve_medical": 125000,
+        "reserve_indemnity": 98000,
+        "reserve_expense": 15000,
+        "subrogation": 0
+      },
+      "recovery_potential": "None - employer at fault per OSHA findings",
+      "notes": "Significant claim with ongoing treatment for respiratory issues. Permanent scarring to face and arms. Claimant has not returned to work. Anticipated settlement range: $550K-$700K."
+    },
+    {
+      "claim_number": "WC-2024-1023",
+      "policy_period": "03/01/2024 - 03/01/2025",
+      "date_of_loss": "2024-09-22",
+      "date_reported": "2024-09-23",
+      "claimant": "R. Thompson",
+      "claimant_occupation": "Collection Driver",
+      "injury_type": "Back strain - lumbar",
+      "injury_description": "Driver sustained lower back injury while lifting collection container from customer location.",
+      "body_part": "Lower Back",
+      "cause": "Lifting/overexertion",
+      "class_code": "4741",
+      "state": "OH",
+      "location": "Columbus, OH - Customer site",
+      "status": "Open",
+      "litigation": false,
+      "financials": {
+        "total_incurred": 85000,
+        "paid_medical": 32000,
+        "paid_indemnity": 28000,
+        "paid_expense": 2500,
+        "reserve_medical": 15000,
+        "reserve_indemnity": 7500,
+        "reserve_expense": 0,
+        "subrogation": 0
+      },
+      "notes": "Claimant in physical therapy. Expected RTW in 60 days with restrictions."
+    },
+    {
+      "claim_number": "WC-2024-0512",
+      "policy_period": "03/01/2024 - 03/01/2025",
+      "date_of_loss": "2024-04-08",
+      "date_reported": "2024-04-08",
+      "claimant": "D. Williams",
+      "claimant_occupation": "Facility Technician",
+      "injury_type": "Laceration - hand",
+      "injury_description": "Employee cut hand on damaged container edge during sorting operations.",
+      "body_part": "Right Hand",
+      "cause": "Cut by equipment",
+      "class_code": "4771",
+      "state": "IN",
+      "location": "Gary, IN - Port Facility",
+      "status": "Closed",
+      "litigation": false,
+      "financials": {
+        "total_incurred": 12500,
+        "paid_medical": 8500,
+        "paid_indemnity": 3200,
+        "paid_expense": 800,
+        "reserve_medical": 0,
+        "reserve_indemnity": 0,
+        "reserve_expense": 0,
+        "subrogation": 0
+      },
+      "notes": "Claim closed. Full recovery, RTW without restrictions."
+    },
+    {
+      "claim_number": "WC-2025-0156",
+      "policy_period": "03/01/2025 - 03/01/2026",
+      "date_of_loss": "2025-05-14",
+      "date_reported": "2025-05-14",
+      "claimant": "M. Johnson",
+      "claimant_occupation": "Hazmat Technician",
+      "injury_type": "Slip and fall - ankle sprain",
+      "injury_description": "Employee slipped on wet surface at disposal facility, spraining right ankle.",
+      "body_part": "Right Ankle",
+      "cause": "Slip/trip/fall",
+      "class_code": "4771",
+      "state": "IL",
+      "location": "Elgin, IL - Disposal Facility",
+      "status": "Closed",
+      "litigation": false,
+      "financials": {
+        "total_incurred": 8200,
+        "paid_medical": 5800,
+        "paid_indemnity": 2100,
+        "paid_expense": 300,
+        "reserve_medical": 0,
+        "reserve_indemnity": 0,
+        "reserve_expense": 0,
+        "subrogation": 0
+      },
+      "notes": "Minor injury. Claim closed. Full recovery."
+    },
+    {
+      "claim_number": "WC-2025-0892",
+      "policy_period": "03/01/2025 - 03/01/2026",
+      "date_of_loss": "2025-11-03",
+      "date_reported": "2025-11-03",
+      "claimant": "S. Davis",
+      "claimant_occupation": "Collection Driver",
+      "injury_type": "Motor vehicle accident - multiple contusions",
+      "injury_description": "Collection vehicle rear-ended at traffic light. Driver sustained contusions and whiplash.",
+      "body_part": "Neck, Shoulder",
+      "cause": "Motor vehicle accident",
+      "class_code": "4741",
+      "state": "MI",
+      "location": "Detroit, MI - Highway",
+      "status": "Open",
+      "litigation": false,
+      "financials": {
+        "total_incurred": 145000,
+        "paid_medical": 42000,
+        "paid_indemnity": 38000,
+        "paid_expense": 5000,
+        "reserve_medical": 35000,
+        "reserve_indemnity": 20000,
+        "reserve_expense": 5000,
+        "subrogation": 65000
+      },
+      "recovery_potential": "Subrogation against at-fault driver's insurance - $65K expected recovery",
+      "notes": "Third party at fault. Subrogation in progress."
+    }
+  ],
+
+  "large_loss_summary": {
+    "claims_over_100k": [
+      {
+        "claim_number": "WC-2024-0847",
+        "incurred": 625000,
+        "description": "Chemical burn - J. Martinez"
+      },
+      {
+        "claim_number": "WC-2025-0892",
+        "incurred": 145000,
+        "description": "MVA - S. Davis (subrogation pending)"
+      }
+    ],
+    "largest_claim_5yr": {
+      "claim_number": "WC-2024-0847",
+      "incurred": 625000,
+      "year": 2024
+    }
+  },
+
+  "trending_analysis": {
+    "frequency_trend": "Stable - averaging 9-10 claims per year",
+    "severity_trend": "Elevated in 2024 due to single large loss",
+    "primary_cause_of_loss": "Chemical exposure (40%), Lifting injuries (25%), Slips/trips (20%)",
+    "recommendations": [
+      "Enhanced PPE protocols for chemical handling",
+      "Ergonomic assessment for lifting operations",
+      "Wet surface warning signage at facilities"
+    ]
+  }
+}
